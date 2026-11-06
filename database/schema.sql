@@ -124,6 +124,6 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('shipping_fee', '2000'),
     ('free_shipping_from', '50000'),
     ('site_name', 'Native Vita'),
-    ('whatsapp', '13478441197'),
+    ('whatsapp', '19297258257'),
     ('contact_email', 'contact@nativevita.com')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);

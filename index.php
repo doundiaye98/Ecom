@@ -8,23 +8,18 @@ storefront_boot();
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <meta name="description" content="Native Vita by Faebene Diop — Compléments alimentaires premium pour votre vitalité, beauté et bien-être." />
-  <title>Native Vita — By Faebene Diop</title>
+  <meta name="description" content="Silhouette Vita by Faebene Diop — Compléments alimentaires premium pour votre vitalité, beauté et bien-être." />
+  <title>Silhouette Vita — By Faebene Diop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/chatbot.css" />
-  <link rel="stylesheet" href="css/consent.css" />
+  <link rel="stylesheet" href="css/style.css?v=20260921g" />
+  <link rel="stylesheet" href="css/chatbot.css?v=20260921g" />
+  <link rel="stylesheet" href="css/consent.css?v=20260921g" />
 </head>
-<body>
-  <div class="page-loader" id="pageLoader">
-    <img src="logo/native-vita.jpeg" alt="" class="loader-logo" />
-    <div class="loader-bar"><span></span></div>
-  </div>
-
+<body class="has-page-bg">
   <div class="announcement">
-    <p><span class="announcement__full">Native Vita · Made in USA &amp; Asia · Livraison soignée</span><span class="announcement__short">Native Vita · Livraison soignée</span></p>
+    <p><span class="announcement__full">Silhouette Vita · Made in USA &amp; Asia · Livraison soignée</span><span class="announcement__short">Silhouette Vita · Livraison soignée</span></p>
   </div>
 
   <header class="header" id="header">
@@ -34,10 +29,15 @@ storefront_boot();
       </button>
 
       <a href="#accueil" class="brand">
-        <img src="logo/native-vita.jpeg" alt="Native Vita by Faebene Diop" class="brand__logo" />
+        <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita by Faebene Diop" class="brand__logo" />
       </a>
 
       <div class="header__actions">
+        <div class="currency-switch" id="currencySwitch" role="group" aria-label="Devise">
+          <button type="button" class="currency-switch__btn" data-currency="XOF" aria-pressed="true">FCFA</button>
+          <button type="button" class="currency-switch__btn" data-currency="EUR" aria-pressed="false">EUR</button>
+          <button type="button" class="currency-switch__btn" data-currency="USD" aria-pressed="false">USD</button>
+        </div>
         <button class="icon-btn" id="searchToggle" aria-label="Rechercher">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
@@ -64,18 +64,22 @@ storefront_boot();
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="accueil">
-      <div class="hero__bg" aria-hidden="true"></div>
-      <div class="hero__glow hero__glow--gold" aria-hidden="true"></div>
-      <div class="hero__glow hero__glow--forest" aria-hidden="true"></div>
-      <div class="hero__leaf hero__leaf--1" aria-hidden="true"></div>
-      <div class="hero__leaf hero__leaf--2" aria-hidden="true"></div>
-      <div class="hero__mesh" aria-hidden="true"></div>
+  <div class="page-bg page-bg--slideshow" aria-hidden="true" data-hero-slideshow data-interval="5000">
+    <div class="page-bg__track" data-hero-track>
+      <div class="page-bg__slide"><img src="img/native_vita_homme_force_1.jpg" alt="" decoding="async" /></div>
+      <div class="page-bg__slide"><img src="img/native_vita_homme_energie_2.jpg" alt="" decoding="async" /></div>
+      <div class="page-bg__slide"><img src="img/native_vita_homme_endurance_3.jpg" alt="" decoding="async" /></div>
+      <div class="page-bg__slide"><img src="img/native_vita_glow_2.jpg" alt="" decoding="async" /></div>
+      <div class="page-bg__slide"><img src="img/native_vita_silhouette_4.jpg" alt="" decoding="async" /></div>
+      <div class="page-bg__slide"><img src="img/native_vita_homme_force_1.jpg" alt="" decoding="async" /></div>
+    </div>
+  </div>
 
+  <main class="page-content page-shell">
+    <section class="hero" id="accueil">
       <div class="container hero__content">
         <div class="hero__brand reveal">
-          <img src="logo/native-vita.jpeg" alt="Native Vita by Faebene Diop" class="hero__logo" />
+          <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita by Faebene Diop" class="hero__logo" />
         </div>
         <h1 class="hero__title reveal reveal-delay-1">Votre <span class="text-gold">vitalité</span>, <span class="text-green">naturellement</span></h1>
         <p class="hero__byline reveal reveal-delay-1">
@@ -87,8 +91,16 @@ storefront_boot();
         </p>
         <div class="hero__cta reveal reveal-delay-3">
           <a href="#produits" class="btn btn--gold">Découvrir la collection</a>
-          <a href="#histoire" class="btn btn--ghost">Notre vision</a>
+          <a href="#histoire" class="btn btn--ghost btn--light">Notre vision</a>
         </div>
+      </div>
+
+      <div class="hero__dots" id="heroDots" aria-label="Diaporama">
+        <button type="button" class="hero__dot is-active" data-slide="0" aria-label="Photo 1"></button>
+        <button type="button" class="hero__dot" data-slide="1" aria-label="Photo 2"></button>
+        <button type="button" class="hero__dot" data-slide="2" aria-label="Photo 3"></button>
+        <button type="button" class="hero__dot" data-slide="3" aria-label="Photo 4"></button>
+        <button type="button" class="hero__dot" data-slide="4" aria-label="Photo 5"></button>
       </div>
 
       <div class="hero__scroll" aria-hidden="true">
@@ -140,8 +152,8 @@ storefront_boot();
 
         <div class="filters reveal" id="filters" role="tablist" aria-label="Filtrer les produits">
           <button class="filter-btn is-active" data-filter="all">Tous</button>
-          <button class="filter-btn" data-filter="beaute">Beauté</button>
           <button class="filter-btn" data-filter="femme">Femme</button>
+          <button class="filter-btn" data-filter="beaute">Beauté</button>
           <button class="filter-btn" data-filter="homme">Homme</button>
           <button class="filter-btn" data-filter="energie">Énergie</button>
           <button class="filter-btn" data-filter="enfants">Enfants</button>
@@ -180,7 +192,7 @@ storefront_boot();
     <section class="benefits" id="bienfaits">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Pourquoi Native Vita</p>
+          <p class="eyebrow">Pourquoi Silhouette Vita</p>
           <h2 class="section-title">Une vitalité qui <span class="text-gold">se voit</span></h2>
           <p class="section-desc">Chaque produit est choisi pour accompagner votre routine avec élégance, efficacité et plaisir au quotidien.</p>
         </div>
@@ -211,33 +223,36 @@ storefront_boot();
       </div>
     </section>
 
-    <section class="story" id="histoire">
-      <div class="story__bg" aria-hidden="true"></div>
-      <div class="container story__inner">
-        <div class="story__content reveal">
-          <p class="eyebrow">Notre histoire</p>
-          <h2 class="section-title"><span class="brand-script">By</span> Faebene Diop</h2>
-          <p>
-            Native Vita naît d'une conviction simple : la vraie beauté et la vitalité commencent de l'intérieur.
-            Nous sélectionnons des compléments d'exception — collagène, vitamines, formules naturelles — pour vous offrir une expérience premium, sensorielle et authentique.
-          </p>
-          <p>
-            Chaque référence de notre vitrine a été choisie pour sa qualité, son goût et ses bienfaits visibles, afin d'accompagner votre éclat au quotidien.
-          </p>
-          <a href="#contact" class="btn btn--ghost btn--light">Nous écrire</a>
-        </div>
-        <div class="story__stats reveal">
-          <div class="stat">
-            <span class="stat__num" data-count="28">0</span>
-            <span class="stat__label">Produits sélectionnés</span>
-          </div>
-          <div class="stat">
-            <span class="stat__num" data-count="5">0</span>
-            <span class="stat__label">Univers de bien-être</span>
-          </div>
-          <div class="stat">
-            <span class="stat__num" data-count="100">0</span>
-            <span class="stat__label">% Passion & soin</span>
+    <section class="story story--featured" id="histoire">
+      <div class="container">
+        <div class="story__panel reveal">
+          <div class="story__inner">
+            <div class="story__content">
+              <p class="eyebrow">Notre histoire</p>
+              <h2 class="section-title"><span class="brand-script">By</span> Faebene Diop</h2>
+              <p>
+                Silhouette Vita naît d'une conviction simple : la vraie beauté et la vitalité commencent de l'intérieur.
+                Nous sélectionnons des compléments d'exception — collagène, vitamines, formules naturelles — pour vous offrir une expérience premium, sensorielle et authentique.
+              </p>
+              <p>
+                Chaque référence de notre vitrine a été choisie pour sa qualité, son goût et ses bienfaits visibles, afin d'accompagner votre éclat au quotidien.
+              </p>
+              <a href="#contact" class="btn btn--gold">Nous écrire</a>
+            </div>
+            <div class="story__stats">
+              <div class="stat">
+                <span class="stat__num" data-count="28">0</span>
+                <span class="stat__label">Produits sélectionnés</span>
+              </div>
+              <div class="stat">
+                <span class="stat__num" data-count="5">0</span>
+                <span class="stat__label">Univers de bien-être</span>
+              </div>
+              <div class="stat">
+                <span class="stat__num" data-count="100">0</span>
+                <span class="stat__label">% Passion & soin</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -246,7 +261,7 @@ storefront_boot();
     <section class="cta-banner">
       <div class="container cta-banner__inner reveal">
         <h2>Prêt à révéler votre vitalité ?</h2>
-        <p>Explorez la collection et composez votre routine Native Vita.</p>
+        <p>Explorez la collection et composez votre routine Silhouette Vita.</p>
         <a href="#produits" class="btn btn--gold">Voir les produits</a>
       </div>
     </section>
@@ -260,7 +275,7 @@ storefront_boot();
           <ul class="contact__list">
             <li>
               <strong>Marque</strong>
-              <span>Native Vita · By Faebene Diop</span>
+              <span>Silhouette Vita · By Faebene Diop</span>
             </li>
             <li>
               <strong>Email</strong>
@@ -268,7 +283,7 @@ storefront_boot();
             </li>
             <li>
               <strong>WhatsApp</strong>
-              <a href="https://wa.me/13478441197" target="_blank" rel="noopener">+1 (347) 844-1197</a>
+              <a href="https://wa.me/19297258257" target="_blank" rel="noopener">+1 (929) 725-8257</a>
             </li>
           </ul>
         </div>
@@ -295,7 +310,7 @@ storefront_boot();
   <footer class="footer">
     <div class="container footer__grid">
       <div class="footer__brand">
-        <img src="logo/native-vita.jpeg" alt="Native Vita" />
+        <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita" />
         <p>Compléments premium pour une beauté et une vitalité authentiques.</p>
       </div>
       <div>
@@ -316,7 +331,7 @@ storefront_boot();
     </div>
     <div class="footer__bottom">
       <div class="container">
-        <p>© <span id="year"></span> Native Vita by Faebene Diop. Tous droits réservés. · <a href="#" id="footerPrivacyLink" class="footer__privacy">Confidentialité</a></p>
+        <p>© <span id="year"></span> Silhouette Vita by Faebene Diop. Tous droits réservés. · <a href="#" id="footerPrivacyLink" class="footer__privacy">Confidentialité</a></p>
       </div>
     </div>
   </footer>
@@ -371,11 +386,11 @@ storefront_boot();
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/dom-safe.js"></script>
-  <script src="js/products.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/consent.js"></script>
-  <script src="js/chatbot.js"></script>
+  <script src="js/dom-safe.js?v=20260908c"></script>
+  <script src="js/products.js?v=20261012"></script>
+  <script src="js/store.js?v=20260908c"></script>
+  <script src="js/app.js?v=20260921e"></script>
+  <script src="js/consent.js?v=20260908c"></script>
+  <script src="js/chatbot.js?v=20260908c"></script>
 </body>
 </html>

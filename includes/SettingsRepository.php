@@ -32,9 +32,14 @@ final class SettingsRepository
             'shippingFee' => self::getInt('shipping_fee', (int) $app['shipping_fee']),
             'freeShippingFrom' => self::getInt('free_shipping_from', (int) $app['free_shipping_from']),
             'siteName' => self::get('site_name', $app['name']),
-            'whatsapp' => self::get('whatsapp', '13478441197'),
+            'whatsapp' => self::get('whatsapp', '19297258257'),
             'contactEmail' => self::get('contact_email', 'contact@nativevita.com'),
             'currency' => $app['currency'] ?? 'XOF',
+            'currencies' => $app['currencies'] ?? [
+                'XOF' => ['label' => 'FCFA', 'symbol' => 'FCFA', 'rate' => 1, 'decimals' => 0, 'locale' => 'fr-FR'],
+                'EUR' => ['label' => 'EUR', 'symbol' => '€', 'rate' => 655.957, 'decimals' => 2, 'locale' => 'fr-FR'],
+                'USD' => ['label' => 'USD', 'symbol' => '$', 'rate' => 600, 'decimals' => 2, 'locale' => 'en-US'],
+            ],
         ];
     }
 

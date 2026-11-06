@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 final class Env
 {
-    private static bool $loaded = false;
+    /** @var bool */
+    private static $loaded = false;
 
     public static function load(?string $path = null): void
     {
@@ -12,7 +13,9 @@ final class Env
             return;
         }
 
-        $path ??= dirname(__DIR__) . '/.env';
+        if ($path === null) {
+            $path = dirname(__DIR__) . '/.env';
+        }
         if (!is_file($path)) {
             self::$loaded = true;
             return;
@@ -26,10 +29,10 @@ final class Env
 
         foreach ($lines as $line) {
             $line = trim($line);
-            if ($line === '' || str_starts_with($line, '#')) {
+            if ($line === '' || strpos($line, '#') === 0) {
                 continue;
             }
-            if (!str_contains($line, '=')) {
+            if (strpos($line, '=') === false) {
                 continue;
             }
 
@@ -37,11 +40,12 @@ final class Env
             $key = trim($key);
             $value = trim($value);
 
-            if (
-                (str_starts_with($value, '"') && str_ends_with($value, '"')) ||
-                (str_starts_with($value, "'") && str_ends_with($value, "'"))
-            ) {
-                $value = substr($value, 1, -1);
+            $len = strlen($value);
+            if ($len >= 2) {
+                $q = $value[0];
+                if (($q === '"' || $q === "'") && $value[$len - 1] === $q) {
+                    $value = substr($value, 1, -1);
+                }
             }
 
             if ($key !== '' && getenv($key) === false) {

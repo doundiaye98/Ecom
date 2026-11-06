@@ -63,18 +63,18 @@
             <strong>${escapeHtml(i.name)}</strong>
             <span>× ${i.qty}</span>
           </div>
-          <em>${PEV.formatPrice(i.price * i.qty)}</em>
+          <em>${PEV.formatPriceHtml(i.price * i.qty)}</em>
         </div>`
         )
         .join("");
     }
-    $("#sumSubtotal").textContent = PEV.formatPrice(subtotal);
-    $("#sumShipping").textContent = shipping === 0 ? "Gratuite" : PEV.formatPrice(shipping);
-    $("#sumTotal").textContent = PEV.formatPrice(total);
+    $("#sumSubtotal").innerHTML = PEV.formatPriceHtml(subtotal);
+    $("#sumShipping").innerHTML = shipping === 0 ? "Gratuite" : PEV.formatPriceHtml(shipping);
+    $("#sumTotal").innerHTML = PEV.formatPriceHtml(total);
     $("#shippingNote").textContent =
       shipping === 0
         ? "Livraison offerte sur cette commande"
-        : `Livraison gratuite dès ${PEV.formatPrice(PEV.FREE_SHIPPING_FROM)}`;
+        : `Livraison gratuite dès ${PEV.formatPrice(PEV.FREE_SHIPPING_FROM)} (paiement en FCFA)`;
   }
 
   function setStep(n) {

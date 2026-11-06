@@ -25,5 +25,5 @@ function storefront_escape(?string $value): string
 
 function storefront_site_name(): string
 {
-    return Env::get('CHATBOT_BRAND_NAME', 'Native Vita') ?? 'Native Vita';
+    return Env::get('CHATBOT_BRAND_NAME', 'Silhouette Vita') ?? 'Silhouette Vita';
 }

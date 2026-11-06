@@ -17,7 +17,8 @@ if (!Env::bool('CHATBOT_ENABLED', true)) {
 
 switch ($action) {
     case 'config':
-        respond(['ok' => true, 'chatbot' => ChatbotService::config()]);
+        $lang = trim((string) ($_GET['lang'] ?? $input['lang'] ?? 'fr'));
+        respond(['ok' => true, 'chatbot' => ChatbotService::config($lang)]);
 
     case 'message':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -25,7 +26,8 @@ switch ($action) {
         }
         $message = trim((string) ($input['message'] ?? ''));
         $intent = trim((string) ($input['intent'] ?? ''));
-        $reply = ChatbotService::reply($message, $intent !== '' ? $intent : null);
+        $lang = trim((string) ($input['lang'] ?? 'fr'));
+        $reply = ChatbotService::reply($message, $intent !== '' ? $intent : null, $lang);
         respond(['ok' => true, 'reply' => $reply]);
 
     default:

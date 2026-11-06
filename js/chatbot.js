@@ -1,14 +1,22 @@
 /**
- * Pure Essence Vita — Assistant chatbot (Wave, OM, suivi, WhatsApp)
+ * Native Vita — Chatbot FR / EN / ES
  */
 (function () {
   const CHATBOT_API = "api/chatbot.php";
+  const LANG_KEY = "pev_chat_lang";
   let config = null;
   let open = false;
   let busy = false;
   let started = false;
+  let currentLang = "fr";
 
   const quickReplyMap = {};
+
+  const waPrefill = {
+    fr: "Bonjour Native Vita, j'aimerais des informations.",
+    en: "Hello Native Vita, I would like some information.",
+    es: "Hola Native Vita, me gustaría obtener información.",
+  };
 
   function el(tag, cls, html) {
     const node = document.createElement(tag);
@@ -29,78 +37,113 @@
     return escapeHtml(text).replace(/\n/g, "<br>");
   }
 
-  async function loadConfig() {
-    if (typeof PEV !== "undefined" && PEV.settings?.chatbot) {
-      config = PEV.settings.chatbot;
-      indexQuickReplies(config.quickReplies);
-      return config;
-    }
+  function detectBrowserLang() {
     try {
-      const res = await fetch(`${CHATBOT_API}?action=config`, { headers: { Accept: "application/json" } });
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved && ["fr", "en", "es"].includes(saved)) return saved;
+    } catch (_) {}
+    const nav = (navigator.language || "fr").slice(0, 2).toLowerCase();
+    return ["fr", "en", "es"].includes(nav) ? nav : "fr";
+  }
+
+  async function loadConfig(lang) {
+    currentLang = lang || detectBrowserLang();
+    try {
+      localStorage.setItem(LANG_KEY, currentLang);
+    } catch (_) {}
+
+    try {
+      const res = await fetch(`${CHATBOT_API}?action=config&lang=${encodeURIComponent(currentLang)}`, {
+        headers: { Accept: "application/json" },
+      });
       const data = await res.json();
       if (data.ok && data.chatbot) {
         config = data.chatbot;
         indexQuickReplies(config.quickReplies);
+        return config;
       }
     } catch (err) {
       console.warn("Chatbot config indisponible", err);
     }
-    if (!config) {
-      config = {
-        enabled: true,
-        brandName: "Native Vita",
-        agentName: "Vita",
-        welcome: "Bonjour ! Je suis Vita, votre assistante Native Vita. Comment puis-je vous aider ?",
-        fallback: "Je n'ai pas bien compris. Choisissez une option ci-dessous.",
-        whatsapp: "13478441197",
-        quickReplies: [
-          { id: "products", label: "Voir les produits" },
-          { id: "payment_wave", label: "Payer avec Wave" },
-          { id: "payment_orange", label: "Payer avec Orange Money" },
-          { id: "track", label: "Suivre ma commande" },
-          { id: "whatsapp", label: "Parler sur WhatsApp" },
-        ],
-      };
-      indexQuickReplies(config.quickReplies);
-    }
+
+    config = {
+      enabled: true,
+      brandName: "Native Vita",
+      agentName: "Vita",
+      lang: currentLang,
+      languages: [
+        { id: "fr", label: "FR" },
+        { id: "en", label: "EN" },
+        { id: "es", label: "ES" },
+      ],
+      welcome: "Bonjour ! Comment puis-je vous aider ?",
+      fallback: "Je n'ai pas bien compris.",
+      placeholder: "Votre message…",
+      whatsapp: "19297258257",
+      quickReplies: [
+        { id: "products", label: "Voir les produits" },
+        { id: "whatsapp", label: "WhatsApp" },
+      ],
+    };
+    indexQuickReplies(config.quickReplies);
     return config;
   }
 
   function indexQuickReplies(list) {
+    Object.keys(quickReplyMap).forEach((k) => delete quickReplyMap[k]);
     (list || []).forEach((item) => {
       quickReplyMap[item.id] = item.label;
     });
   }
 
   function whatsappUrl() {
-    const num = String(config?.whatsapp || "13478441197").replace(/\D/g, "");
-    const msg = encodeURIComponent("Bonjour Native Vita, j'aimerais des informations.");
+    const num = String(config?.whatsapp || "19297258257").replace(/\D/g, "");
+    const msg = encodeURIComponent(waPrefill[currentLang] || waPrefill.fr);
     return `https://wa.me/${num}?text=${msg}`;
   }
 
   function buildWidget() {
+    const langs = (config.languages || [])
+      .map(
+        (l) =>
+          `<button type="button" class="pev-chat__lang${l.id === currentLang ? " is-active" : ""}" data-lang="${escapeHtml(l.id)}" aria-pressed="${l.id === currentLang ? "true" : "false"}">${escapeHtml(l.label)}</button>`
+      )
+      .join("");
+
     const root = el("div", "pev-chat");
     root.innerHTML = `
-      <button type="button" class="pev-chat__toggle" id="pevChatToggle" aria-label="Ouvrir le chatbot Vita" aria-expanded="false" aria-controls="pevChatPanel">
+      <button type="button" class="pev-chat__toggle" id="pevChatToggle" aria-label="Open chat" aria-expanded="false" aria-controls="pevChatPanel">
         <span class="pev-chat__toggle-icon" aria-hidden="true">💬</span>
       </button>
-      <div class="pev-chat__panel" id="pevChatPanel" role="dialog" aria-label="Assistant Vita" aria-hidden="true">
+      <div class="pev-chat__panel" id="pevChatPanel" role="dialog" aria-label="Native Vita assistant" aria-hidden="true">
         <header class="pev-chat__header">
           <div>
             <strong id="pevChatAgent">${escapeHtml(config?.agentName || "Vita")}</strong>
             <span id="pevChatBrand">${escapeHtml(config?.brandName || "Native Vita")}</span>
           </div>
-          <button type="button" class="pev-chat__close" id="pevChatClose" aria-label="Fermer">×</button>
+          <div class="pev-chat__header-actions">
+            <div class="pev-chat__langs" id="pevChatLangs" role="group" aria-label="Language">${langs}</div>
+            <button type="button" class="pev-chat__close" id="pevChatClose" aria-label="Close">×</button>
+          </div>
         </header>
         <div class="pev-chat__messages" id="pevChatMessages" role="log" aria-live="polite"></div>
         <div class="pev-chat__quick" id="pevChatQuick"></div>
         <form class="pev-chat__form" id="pevChatForm">
-          <input type="text" id="pevChatInput" placeholder="Votre message…" autocomplete="off" maxlength="500" />
-          <button type="submit" class="pev-chat__send" aria-label="Envoyer">➤</button>
+          <label class="visually-hidden" for="pevChatInput">Message</label>
+          <input type="text" id="pevChatInput" placeholder="${escapeHtml(config?.placeholder || "…")}" autocomplete="off" maxlength="500" />
+          <button type="submit" class="pev-chat__send" aria-label="Send">➤</button>
         </form>
       </div>`;
     document.body.appendChild(root);
     return root;
+  }
+
+  function syncLangButtons() {
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      const active = btn.dataset.lang === currentLang;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
   }
 
   function appendMessage(text, role) {
@@ -115,7 +158,7 @@
   function showTyping() {
     const box = document.getElementById("pevChatMessages");
     if (!box || document.getElementById("pevChatTyping")) return;
-    const typing = el("div", "pev-chat__typing", '<span></span><span></span><span></span>');
+    const typing = el("div", "pev-chat__typing", "<span></span><span></span><span></span>");
     typing.id = "pevChatTyping";
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
@@ -151,12 +194,12 @@
       const res = await fetch(`${CHATBOT_API}?action=message`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ message, intent: intent || "" }),
+        body: JSON.stringify({ message, intent: intent || "", lang: currentLang }),
       });
       const data = await res.json();
       hideTyping();
       if (!data.ok || !data.reply) {
-        appendMessage(config?.fallback || "Service momentanément indisponible.", "bot");
+        appendMessage(config?.fallback || "Service unavailable.", "bot");
         renderQuickReplies(["products", "whatsapp"]);
         return;
       }
@@ -168,18 +211,30 @@
       renderQuickReplies(reply.quickReplies || []);
     } catch (_) {
       hideTyping();
-      appendMessage(config?.fallback || "Connexion impossible. Réessayez ou contactez-nous sur WhatsApp.", "bot");
+      appendMessage(config?.fallback || "Connection error. Try WhatsApp.", "bot");
       renderQuickReplies(["whatsapp", "products"]);
     } finally {
       busy = false;
     }
   }
 
-  function startConversation() {
-    if (started) return;
+  function startConversation(force) {
+    if (started && !force) return;
     started = true;
+    const box = document.getElementById("pevChatMessages");
+    if (force && box) box.innerHTML = "";
     appendMessage(config.welcome, "bot");
     renderQuickReplies(["products", "payment_wave", "payment_orange", "track", "whatsapp"]);
+  }
+
+  async function switchLang(lang) {
+    if (lang === currentLang || busy) return;
+    await loadConfig(lang);
+    syncLangButtons();
+    const input = document.getElementById("pevChatInput");
+    if (input) input.placeholder = config.placeholder || "…";
+    started = true;
+    startConversation(true);
   }
 
   function toggle(force) {
@@ -200,13 +255,17 @@
   }
 
   async function init() {
-    await loadConfig();
+    await loadConfig(detectBrowserLang());
     if (config && config.enabled === false) return;
 
     buildWidget();
 
     document.getElementById("pevChatToggle")?.addEventListener("click", () => toggle());
     document.getElementById("pevChatClose")?.addEventListener("click", () => toggle(false));
+    document.getElementById("pevChatLangs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-lang]");
+      if (btn) switchLang(btn.dataset.lang);
+    });
 
     document.getElementById("pevChatForm")?.addEventListener("submit", (e) => {
       e.preventDefault();

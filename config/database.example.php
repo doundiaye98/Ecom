@@ -7,6 +7,6 @@ return [
     'port' => 3306,
     'database' => 'pure_essence_vita',
     'username' => 'root',
-    'password' => '',
+    'password' => 'root',
     'charset' => 'utf8mb4',
 ];

@@ -35,6 +35,45 @@
     return n ? n.split(/\s+/)[0] : "";
   }
 
+  function initials(name, phone) {
+    const parts = String(name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    if (parts.length === 1 && parts[0].length >= 2) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    if (parts.length === 1) return (parts[0][0] + "V").toUpperCase();
+    const digits = String(phone || "").replace(/\D/g, "");
+    return digits.slice(-2) || "NV";
+  }
+
+  function syncUserChrome() {
+    if (!customer) return;
+    const nameEl = $("#accountNavUser");
+    if (nameEl) {
+      const label = firstName(customer.name) || customer.phone || "Mon compte";
+      nameEl.textContent = label;
+      nameEl.hidden = false;
+    }
+    const avatar = $("#accountAvatar");
+    if (avatar) {
+      avatar.textContent = initials(customer.name, customer.phone);
+    }
+  }
+
+  function applyUrlFilter() {
+    const raw = new URLSearchParams(location.search).get("filter") || "";
+    if (!["all", "active", "completed"].includes(raw)) return;
+    orderFilter = raw;
+    $$(".account-filter").forEach((btn) => {
+      btn.classList.toggle("is-active", (btn.dataset.filter || "all") === orderFilter);
+    });
+  }
+
   function prefillRegisterFromCheckout() {
     try {
       const saved = JSON.parse(localStorage.getItem(CHECKOUT_CUSTOMER_KEY) || "null");
@@ -49,18 +88,28 @@
   }
 
   function showAuth() {
-    $("#authGate").hidden = false;
-    $("#accountApp").hidden = true;
-    $("#customerLogoutBtn").hidden = true;
+    const gate = $("#authGate");
+    const app = $("#accountApp");
+    if (gate) gate.hidden = false;
+    if (app) app.hidden = true;
+    const logout = $("#customerLogoutBtn");
+    if (logout) logout.hidden = true;
+    document.body.classList.remove("is-customer-logged-in");
   }
 
   function showApp() {
-    $("#authGate").hidden = true;
-    $("#accountApp").hidden = false;
-    $("#customerLogoutBtn").hidden = false;
-    const userLine = $("#accountNavUser");
-    if (userLine && customer) {
-      userLine.textContent = customer.name ? `${customer.name} · ${customer.phone}` : customer.phone;
+    const gate = $("#authGate");
+    const app = $("#accountApp");
+    if (gate) gate.hidden = true;
+    if (app) app.hidden = false;
+    const logout = $("#customerLogoutBtn");
+    if (logout) logout.hidden = false;
+    document.body.classList.add("is-customer-logged-in");
+    syncUserChrome();
+    const active = document.querySelector(".account-panel.is-active");
+    if (!active) {
+      const ordersPanel = $("#panelOrders");
+      if (ordersPanel) ordersPanel.classList.add("is-active");
     }
   }
 
@@ -101,10 +150,12 @@
         if (!res?.ok) throw new Error(res?.error || "Connexion impossible");
         customer = res.customer;
         showApp();
-        await refreshOrders();
+        await initApp();
         toast("Bienvenue !");
         if (cfg.initialView === "order" && cfg.orderId) {
           await showOrderDetail(cfg.orderId);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       } catch (err) {
         toast(err.message || "Identifiants incorrects");
@@ -128,7 +179,7 @@
         showApp();
         await refreshOrders();
         toast("Compte créé — vos commandes sont associées");
-        window.location.href = "espace-client.php?view=dashboard";
+        window.location.href = "espace-client.php?view=orders";
       } catch (err) {
         toast(err.message || "Impossible de créer le compte");
       }
@@ -159,10 +210,11 @@
 
   function renderOrderCard(order) {
     const items = order.items || [];
-    const thumbs = items.slice(0, 3);
+    const thumbs = items.slice(0, 4);
     const extra = items.length - thumbs.length;
     const statusLabel = PEV.STATUS_LABELS[order.status] || order.status;
     const pct = progressPercent(order.status);
+    const canTrack = ACTIVE_STATUSES.has(order.status) && order.status !== "pending_payment";
 
     return `
       <article class="account-order" data-order-id="${escapeAttr(order.id)}" tabindex="0" role="button">
@@ -179,7 +231,12 @@
         ${
           thumbs.length
             ? `<div class="account-order__thumbs">
-            ${thumbs.map((i) => `<img class="account-order__thumb" src="${encodeURI(i.image || "")}" alt="" loading="lazy" />`).join("")}
+            ${thumbs
+              .map(
+                (i) =>
+                  `<img class="account-order__thumb" src="${encodeURI(i.image || "")}" alt="" loading="lazy" />`
+              )
+              .join("")}
             ${extra > 0 ? `<span class="account-order__thumb account-order__thumb--more">+${extra}</span>` : ""}
           </div>`
             : ""
@@ -189,15 +246,34 @@
         </div>
         <div class="account-order__footer">
           <span class="account-order__meta">Suivi : ${escapeHtml(order.trackingNumber || "—")}</span>
-          <span class="account-order__link">Voir le détail →</span>
+          <div class="account-order__actions">
+            ${
+              canTrack
+                ? `<button type="button" class="account-order__btn" data-action="track">Suivre</button>`
+                : ""
+            }
+            <button type="button" class="account-order__btn account-order__btn--primary" data-action="detail">Détails</button>
+          </div>
         </div>
       </article>`;
   }
 
   function bindOrderCards(container) {
     container.querySelectorAll(".account-order").forEach((el) => {
-      const open = () => openOrder(el.dataset.orderId);
-      el.addEventListener("click", open);
+      const id = el.dataset.orderId;
+      const open = () => openOrder(id);
+      el.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (btn.dataset.action === "track") {
+            navigate("track", id);
+            return;
+          }
+        }
+        open();
+      });
       el.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -232,18 +308,30 @@
 
   function updateDashboard() {
     const name = firstName(customer?.name);
-    $("#dashboardGreeting").textContent = name ? `Bonjour, ${name}` : "Votre espace client";
-    $("#dashboardDesc").textContent = "Consultez l'état de vos commandes et suivez vos livraisons en temps réel.";
+    const greet = $("#dashboardGreeting");
+    if (greet) greet.textContent = name ? `Bonjour, ${name}` : "Bonjour";
+    const desc = $("#dashboardDesc");
+    if (desc) {
+      desc.textContent = orders.length
+        ? "Voici vos commandes et le suivi de vos livraisons."
+        : "Pas encore de commande — découvrez la boutique Native Vita.";
+    }
 
     const active = orders.filter((o) => ACTIVE_STATUSES.has(o.status)).length;
     const completed = orders.filter((o) => COMPLETED_STATUSES.has(o.status)).length;
     const spent = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
 
-    $("#statActive").textContent = String(active);
-    $("#statCompleted").textContent = String(completed);
-    $("#statSpent").textContent = orders.length ? PEV.formatPrice(spent) : "0 FCFA";
+    const statActive = $("#statActive");
+    if (statActive) statActive.textContent = String(active);
+    const statCompleted = $("#statCompleted");
+    if (statCompleted) statCompleted.textContent = String(completed);
+    const statSpent = $("#statSpent");
+    if (statSpent) statSpent.textContent = PEV.formatPrice(spent || 0);
 
-    renderOrdersList("dashboardOrders", orders.slice(0, 3), "Vous n'avez pas encore passé de commande.");
+    const dashOrders = $("#dashboardOrders");
+    if (dashOrders && !dashOrders.hidden) {
+      renderOrdersList("dashboardOrders", orders.slice(0, 3), "Vous n'avez pas encore passé de commande.");
+    }
   }
 
   function updateOrdersPanel() {
@@ -414,6 +502,7 @@
         if (!res?.ok) throw new Error(res?.error || "Erreur");
         customer = res.customer;
         fillProfile();
+        syncUserChrome();
         $("#profilePassword").value = "";
         toast("Profil mis à jour");
       } catch (err) {
@@ -423,11 +512,17 @@
   }
 
   function setupFilters() {
+    applyUrlFilter();
     $$(".account-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
         $$(".account-filter").forEach((b) => b.classList.remove("is-active"));
         btn.classList.add("is-active");
         orderFilter = btn.dataset.filter || "all";
+        const url = new URL(window.location.href);
+        url.searchParams.set("view", "orders");
+        if (orderFilter === "all") url.searchParams.delete("filter");
+        else url.searchParams.set("filter", orderFilter);
+        history.replaceState(null, "", url.toString());
         updateOrdersPanel();
       });
     });

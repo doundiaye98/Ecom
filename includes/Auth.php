@@ -92,4 +92,27 @@ final class Auth
         );
         $stmt->execute([$username, $hash]);
     }
+
+    public static function changePassword(string $currentPassword, string $newPassword): array
+    {
+        if (!self::check()) {
+            return ['ok' => false, 'error' => 'Non connecté'];
+        }
+        $newPassword = trim($newPassword);
+        if (strlen($newPassword) < 8) {
+            return ['ok' => false, 'error' => 'Le nouveau mot de passe doit contenir au moins 8 caractères'];
+        }
+
+        $pdo = Database::pdo();
+        $stmt = $pdo->prepare('SELECT id, password_hash FROM admin_users WHERE id = ? LIMIT 1');
+        $stmt->execute([(int) $_SESSION['admin_id']]);
+        $user = $stmt->fetch();
+        if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+            return ['ok' => false, 'error' => 'Mot de passe actuel incorrect'];
+        }
+
+        $upd = $pdo->prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?');
+        $upd->execute([password_hash($newPassword, PASSWORD_DEFAULT), (int) $user['id']]);
+        return ['ok' => true];
+    }
 }

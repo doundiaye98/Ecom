@@ -16,7 +16,8 @@ switch ($action) {
             $settings['whatsapp'] = Env::get('WHATSAPP_NUMBER');
         }
         $settings['payments'] = PaymentService::publicConfig();
-        $settings['chatbot'] = ChatbotService::config();
+        $lang = trim((string) ($_GET['lang'] ?? 'fr'));
+        $settings['chatbot'] = ChatbotService::config($lang);
         respond(['ok' => true, 'settings' => $settings]);
 
     case 'save':

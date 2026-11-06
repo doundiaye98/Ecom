@@ -25,7 +25,7 @@ storefront_boot();
   <header class="header is-scrolled">
     <div class="container header__inner header__inner--simple">
       <a href="index.php" class="brand">
-        <img src="logo/native-vita.jpeg" alt="Native Vita" class="brand__logo" />
+        <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita" class="brand__logo" />
       </a>
       <nav class="checkout-steps" id="checkoutSteps" aria-label="Étapes">
         <span class="step is-active" data-step="1">1. Livraison</span>

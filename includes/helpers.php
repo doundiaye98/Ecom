@@ -162,6 +162,7 @@ function format_product_row(array $row): array
         'benefits' => $benefits,
         'stock' => (int) ($row['stock'] ?? 0),
         'isActive' => (bool) ($row['is_active'] ?? true),
+        'sortOrder' => (int) ($row['sort_order'] ?? 0),
     ];
 }
 

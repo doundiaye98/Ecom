@@ -11,10 +11,14 @@ function customer_boot(): void
 
 function customer_initial_view(): string
 {
-    $view = trim((string) ($_GET['view'] ?? 'dashboard'));
+    $view = trim((string) ($_GET['view'] ?? 'orders'));
     $allowed = ['dashboard', 'orders', 'track', 'profile', 'order'];
     if (!in_array($view, $allowed, true)) {
-        return 'dashboard';
+        return 'orders';
+    }
+    // Ancien "dashboard" → commandes (compte client simple)
+    if ($view === 'dashboard') {
+        return 'orders';
     }
     return $view;
 }
@@ -24,10 +28,13 @@ function customer_order_id(): string
     return trim((string) ($_GET['id'] ?? ''));
 }
 
-function customer_head(string $title, string $active = 'dashboard'): void
+function customer_head(string $title, string $active = 'orders'): void
 {
     $site = storefront_site_name();
     $fullTitle = $title . ' — ' . $site;
+    if ($active === 'dashboard') {
+        $active = 'orders';
+    }
     ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -37,55 +44,56 @@ function customer_head(string $title, string $active = 'dashboard'): void
   <title><?= storefront_escape($fullTitle) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/checkout.css" />
-  <link rel="stylesheet" href="css/account.css" />
-  <link rel="stylesheet" href="css/chatbot.css" />
-  <link rel="stylesheet" href="css/consent.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20260912e" />
+  <link rel="stylesheet" href="css/account.css?v=20260912e" />
+  <link rel="stylesheet" href="css/chatbot.css?v=20260912e" />
+  <link rel="stylesheet" href="css/consent.css?v=20260912e" />
 </head>
 <body class="account-page" data-active-nav="<?= storefront_escape($active) ?>">
-  <header class="header is-scrolled account-header">
-    <div class="container header__inner header__inner--simple">
-      <a href="index.php" class="brand">
-        <img src="logo/native-vita.jpeg" alt="<?= storefront_escape($site) ?>" class="brand__logo" />
+  <header class="account-topbar">
+    <div class="container account-topbar__inner">
+      <a href="index.php" class="account-topbar__brand">
+        <img src="logo/native-vita.jpeg?v=20261012" alt="<?= storefront_escape($site) ?>" />
       </a>
-      <div class="header-links">
+      <div class="account-topbar__links">
         <a href="index.php#produits">Boutique</a>
-        <a href="index.php#contact">Aide</a>
-        <button type="button" class="btn btn--ghost btn--sm" id="customerLogoutBtn" hidden>Déconnexion</button>
-        <a href="index.php" class="btn btn--ghost btn--sm">Accueil</a>
+        <span class="account-topbar__hello" id="accountNavUser" hidden></span>
+        <button type="button" class="account-topbar__logout" id="customerLogoutBtn" hidden>Déconnexion</button>
       </div>
     </div>
   </header>
     <?php
 }
 
-function customer_shell_start(string $active = 'dashboard'): void
+function customer_shell_start(string $active = 'orders'): void
 {
+    if ($active === 'dashboard') {
+        $active = 'orders';
+    }
     $nav = [
-        'dashboard' => ['label' => 'Accueil', 'href' => 'espace-client.php?view=dashboard'],
-        'orders' => ['label' => 'Commandes', 'href' => 'espace-client.php?view=orders'],
-        'track' => ['label' => 'Suivi', 'href' => 'espace-client.php?view=track'],
-        'profile' => ['label' => 'Profil', 'href' => 'espace-client.php?view=profile'],
+        'orders' => ['label' => 'Mes commandes', 'href' => 'espace-client.php?view=orders'],
+        'track' => ['label' => 'Suivre un colis', 'href' => 'espace-client.php?view=track'],
+        'profile' => ['label' => 'Mon profil', 'href' => 'espace-client.php?view=profile'],
     ];
     ?>
-  <div class="account-shell">
-    <nav class="account-topnav" aria-label="Navigation espace client">
-      <div class="container account-topnav__inner">
-        <p class="account-topnav__user" id="accountNavUser"></p>
-        <div class="account-topnav__links">
-          <?php foreach ($nav as $key => $item): ?>
-            <a href="<?= storefront_escape($item['href']) ?>"
-               class="account-topnav__link<?= $active === $key ? ' is-active' : '' ?>"
-               data-nav="<?= storefront_escape($key) ?>">
-              <?= storefront_escape($item['label']) ?>
-            </a>
-          <?php endforeach; ?>
-        </div>
-        <button type="button" class="account-topnav__logout" id="accountNavLogout">Déconnexion</button>
-      </div>
+  <div class="account-wrap container">
+    <div class="account-hello">
+      <p class="account-hello__eyebrow">Espace client</p>
+      <h1 class="account-hello__title" id="dashboardGreeting">Bonjour</h1>
+      <p class="account-hello__text" id="dashboardDesc">Retrouvez vos commandes et vos informations en un clin d’œil.</p>
+    </div>
+
+    <nav class="account-tabs" aria-label="Navigation compte">
+      <?php foreach ($nav as $key => $item): ?>
+        <a href="<?= storefront_escape($item['href']) ?>"
+           class="account-tabs__link<?= $active === $key || ($active === 'order' && $key === 'orders') ? ' is-active' : '' ?>"
+           data-nav="<?= storefront_escape($key) ?>">
+          <?= storefront_escape($item['label']) ?>
+        </a>
+      <?php endforeach; ?>
     </nav>
+
     <main class="account-main" id="accountMain">
     <?php
 }
@@ -97,11 +105,11 @@ function customer_shell_end(): void
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/dom-safe.js"></script>
-<script src="js/store.js"></script>
-<script src="js/account.js"></script>
-<script src="js/consent.js"></script>
-<script src="js/chatbot.js"></script>
+<script src="js/dom-safe.js?v=20260912e"></script>
+<script src="js/store.js?v=20260912e"></script>
+<script src="js/account.js?v=20260912e"></script>
+<script src="js/consent.js?v=20260912e"></script>
+<script src="js/chatbot.js?v=20260912e"></script>
 </body>
 </html>
     <?php

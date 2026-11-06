@@ -2,7 +2,7 @@
    Pure Essence Vita — Interactive App
    ============================================ */
 
-const WHATSAPP_NUMBER = "13478441197";
+const WHATSAPP_NUMBER = "19297258257";
 
 const state = {
   filter: "all",
@@ -14,6 +14,11 @@ const state = {
 /* ---------- Utils ---------- */
 function formatPrice(n) {
   return typeof PEV !== "undefined" ? PEV.formatPrice(n) : new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+}
+
+function formatPriceHtml(n) {
+  if (typeof PEV !== "undefined" && PEV.formatPriceHtml) return PEV.formatPriceHtml(n);
+  return `<span class="price-stack"><span class="price-stack__main">${formatPrice(n)}</span></span>`;
 }
 
 function saveCart() {
@@ -46,6 +51,7 @@ function showToast(message) {
 /* ---------- Products render ---------- */
 function filteredProducts() {
   const q = state.search.trim().toLowerCase();
+  const priority = { femme: 0, beaute: 1, energie: 2, enfants: 3, homme: 4 };
   return PRODUCTS.filter((p) => {
     const matchFilter = state.filter === "all" || p.category === state.filter;
     const matchSearch =
@@ -54,6 +60,11 @@ function filteredProducts() {
       p.short.toLowerCase().includes(q) ||
       p.categoryLabel.toLowerCase().includes(q);
     return matchFilter && matchSearch;
+  }).sort((a, b) => {
+    const pa = priority[a.category] ?? 50;
+    const pb = priority[b.category] ?? 50;
+    if (pa !== pb) return pa - pb;
+    return String(a.name || "").localeCompare(String(b.name || ""), "fr");
   });
 }
 
@@ -82,7 +93,7 @@ function renderProducts() {
         <h3>${escapeHtml(p.name)}</h3>
         <p class="product-card__desc">${escapeHtml(p.short)}</p>
         <div class="product-card__footer">
-          <span class="price">${formatPrice(p.price)}</span>
+          <span class="price">${formatPriceHtml(p.price)}</span>
           <div class="product-card__actions">
             <button class="btn-icon" data-open="${escapeAttr(p.id)}" aria-label="Voir ${escapeAttr(p.name)}" title="Détails">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -115,7 +126,7 @@ function updateCartUI() {
   const badge = $("#cartCount");
   badge.textContent = count;
   badge.classList.toggle("has-items", count > 0);
-  $("#cartTotal").textContent = formatPrice(cartTotal());
+  $("#cartTotal").innerHTML = formatPriceHtml(cartTotal());
 
   const box = $("#cartItems");
   if (!state.cart.length) {
@@ -133,7 +144,7 @@ function updateCartUI() {
         <div>
           <h4>${escapeHtml(p.name)}</h4>
           <p class="meta">${item.qty} × ${formatPrice(p.price)}</p>
-          <p class="meta"><strong>${formatPrice(p.price * item.qty)}</strong></p>
+          <p class="meta"><strong>${formatPriceHtml(p.price * item.qty)}</strong></p>
         </div>
         <button class="cart-item__remove" data-remove="${escapeAttr(p.id)}" aria-label="Retirer">×</button>
       </div>`;
@@ -211,7 +222,7 @@ function openModal(id) {
   $("#modalImage").alt = p.name;
   $("#modalCategory").textContent = p.categoryLabel;
   $("#modalTitle").textContent = p.name;
-  $("#modalPrice").textContent = formatPrice(p.price);
+  $("#modalPrice").innerHTML = formatPriceHtml(p.price);
   $("#modalDesc").textContent = p.desc;
   $("#modalBenefits").innerHTML = p.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join("");
   $("#modalQty").value = 1;
@@ -234,7 +245,19 @@ function closeModal() {
 /* ---------- Featured ---------- */
 function setupFeatured() {
   const featured = PRODUCTS[0];
-  $("#featuredAdd").dataset.id = featured.id;
+  if (!featured) return;
+  const addBtn = $("#featuredAdd");
+  if (addBtn) addBtn.dataset.id = featured.id;
+  const price = $("#featuredPrice");
+  if (price) price.innerHTML = formatPriceHtml(featured.price);
+  const title = $("#featuredTitle");
+  if (title) title.textContent = featured.name;
+  const text = $("#featuredText");
+  if (text && featured.short) text.textContent = featured.desc || featured.short;
+  const list = $("#featuredList");
+  if (list && Array.isArray(featured.benefits)) {
+    list.innerHTML = featured.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join("");
+  }
 }
 
 /* ---------- Filters & Search ---------- */
@@ -495,28 +518,14 @@ function setupEvents() {
 /* ---------- Loader ---------- */
 function hideLoader() {
   const loader = $("#pageLoader");
-  if (loader && !loader.classList.contains("is-done")) {
-    loader.classList.add("is-done");
-  }
+  if (!loader) return;
+  loader.classList.add("is-done");
+  loader.style.display = "none";
+  loader.setAttribute("aria-hidden", "true");
 }
 
 function setupLoader() {
-  const started = performance.now();
-  const minDisplay = 350;
-
-  function finish() {
-    const wait = Math.max(0, minDisplay - (performance.now() - started));
-    setTimeout(hideLoader, wait);
-  }
-
-  if (document.readyState === "complete") {
-    finish();
-  } else {
-    window.addEventListener("load", finish, { once: true });
-  }
-
-  // Ne jamais bloquer l'écran plus de 2,5 s
-  setTimeout(hideLoader, 2500);
+  hideLoader();
 }
 
 function withTimeout(promise, ms = 5000) {
@@ -524,6 +533,156 @@ function withTimeout(promise, ms = 5000) {
     promise,
     new Promise((resolve) => setTimeout(resolve, ms)),
   ]);
+}
+
+/* ---------- Currency switcher ---------- */
+function syncCurrencyButtons() {
+  const current = typeof PEV !== "undefined" && PEV.getCurrency ? PEV.getCurrency() : "XOF";
+  $$("[data-currency]").forEach((btn) => {
+    const active = btn.dataset.currency === current;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function setupCurrency() {
+  const switcher = $("#currencySwitch");
+  if (!switcher || typeof PEV === "undefined") return;
+  syncCurrencyButtons();
+  switcher.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-currency]");
+    if (!btn) return;
+    PEV.setCurrency(btn.dataset.currency);
+    syncCurrencyButtons();
+    renderProducts();
+    updateCartUI();
+    setupFeatured();
+  });
+  document.addEventListener("pev:currency", () => {
+    syncCurrencyButtons();
+    renderProducts();
+    updateCartUI();
+  });
+}
+
+/* ---------- Hero slideshow (style yombalmarket : glissement horizontal) ---------- */
+function setupHeroSlideshow() {
+  const root = document.querySelector("[data-hero-slideshow]");
+  if (!root) return;
+  const track = root.querySelector("[data-hero-track]");
+  const slides = root.querySelectorAll(".page-bg__slide, .hero__slide");
+  const dots = $$(".hero__dot");
+  if (!track || slides.length < 2) return;
+
+  const realCount = slides.length - 1; // dernière = clone de la 1re
+  const interval = parseInt(root.getAttribute("data-interval") || "5000", 10);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let index = 0;
+  let moving = false;
+  let timer = null;
+
+  function syncDots() {
+    const active = index % realCount;
+    dots.forEach((dot, i) => dot.classList.toggle("is-active", i === active));
+  }
+
+  function setX(i, animate) {
+    track.style.transition = !animate || reduced ? "none" : "";
+    track.style.transform = `translate3d(-${i * 100}%, 0, 0)`;
+  }
+
+  function goTo(target, animate = true) {
+    if (moving && animate && !reduced) return;
+    moving = true;
+    index = target;
+    setX(index, animate);
+    syncDots();
+    if (reduced) {
+      if (index >= realCount) {
+        index = 0;
+        setX(0, false);
+      }
+      moving = false;
+    }
+  }
+
+  track.addEventListener("transitionend", (e) => {
+    if (e.target !== track || e.propertyName !== "transform") return;
+    if (index < realCount) {
+      moving = false;
+      return;
+    }
+    // Boucle fluide : retour instantané au premier slide
+    setX(0, false);
+    void track.offsetWidth;
+    track.style.transition = "";
+    index = 0;
+    moving = false;
+    syncDots();
+  });
+
+  function next() {
+    goTo(index + 1, true);
+  }
+
+  function start() {
+    stop();
+    timer = setInterval(() => {
+      if (moving && !reduced) return;
+      next();
+    }, interval);
+  }
+
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const i = Number(dot.dataset.slide) || 0;
+      goTo(Math.min(Math.max(i, 0), realCount - 1), true);
+      start();
+    });
+  });
+
+  // Pause seulement si on survole les dots / hero (pas toute la page)
+  const hero = $(".hero");
+  hero?.addEventListener("mouseenter", stop);
+  hero?.addEventListener("mouseleave", start);
+
+  // Swipe sur la zone hero
+  let startX = 0;
+  let dragging = false;
+  hero?.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!e.touches[0]) return;
+      dragging = true;
+      startX = e.touches[0].clientX;
+      stop();
+    },
+    { passive: true }
+  );
+  hero?.addEventListener(
+    "touchend",
+    (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const endX = e.changedTouches?.[0]?.clientX ?? startX;
+      const dx = endX - startX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) goTo(index + 1, true);
+        else if (index > 0) goTo(index - 1, true);
+      }
+      start();
+    },
+    { passive: true }
+  );
+
+  setX(0, false);
+  syncDots();
+  start();
 }
 
 /* ---------- Init ---------- */
@@ -535,33 +694,15 @@ function init() {
   setupNav();
   setupSearch();
   setupFilters();
+  setupCurrency();
   setupFeatured();
   setupEvents();
   setupContact();
   setupReveal();
+  setupHeroSlideshow();
   animateCounters();
   renderProducts();
   updateCartUI();
-
-  const leaf1 = $(".hero__leaf--1");
-  const leaf2 = $(".hero__leaf--2");
-  const canParallax =
-    leaf1 &&
-    leaf2 &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !window.matchMedia("(max-width: 768px)").matches;
-  if (canParallax) {
-    window.addEventListener(
-      "scroll",
-      () => {
-        const y = window.scrollY;
-        if (y > window.innerHeight) return;
-        leaf1.style.transform = `translateY(${y * 0.12}px)`;
-        leaf2.style.transform = `translateY(${y * -0.08}px)`;
-      },
-      { passive: true }
-    );
-  }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

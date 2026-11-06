@@ -14,10 +14,86 @@ const PEV = (() => {
   let FREE_SHIPPING_FROM = 50000;
   let SITE_SETTINGS = {};
   let csrfToken = null;
+  const CURRENCY_KEY = "pev_currency_v1";
+  const DEFAULT_CURRENCIES = {
+    XOF: { label: "FCFA", symbol: "FCFA", rate: 1, decimals: 0, locale: "fr-FR" },
+    EUR: { label: "EUR", symbol: "€", rate: 655.957, decimals: 2, locale: "fr-FR" },
+    USD: { label: "USD", symbol: "$", rate: 600, decimals: 2, locale: "en-US" },
+  };
+  let displayCurrency = "XOF";
 
   function setCsrfToken(token) {
     csrfToken = token || null;
   }
+
+  function currencies() {
+    return SITE_SETTINGS.currencies || DEFAULT_CURRENCIES;
+  }
+
+  function getCurrency() {
+    return displayCurrency;
+  }
+
+  function setCurrency(code) {
+    const map = currencies();
+    if (!map[code]) return;
+    displayCurrency = code;
+    try {
+      localStorage.setItem(CURRENCY_KEY, code);
+    } catch (_) {}
+    document.documentElement.dataset.currency = code;
+    document.dispatchEvent(new CustomEvent("pev:currency", { detail: { currency: code } }));
+  }
+
+  function initCurrency() {
+    try {
+      const saved = localStorage.getItem(CURRENCY_KEY);
+      if (saved && currencies()[saved]) {
+        displayCurrency = saved;
+      }
+    } catch (_) {}
+    document.documentElement.dataset.currency = displayCurrency;
+  }
+
+  function convertAmount(amountXof, code) {
+    const cfg = currencies()[code] || DEFAULT_CURRENCIES.XOF;
+    const rate = Number(cfg.rate) || 1;
+    const value = Number(amountXof) || 0;
+    if (rate === 1) return value;
+    return value / rate;
+  }
+
+  function convertFromXof(amountXof) {
+    return convertAmount(amountXof, displayCurrency);
+  }
+
+  function formatPriceIn(amountXof, code) {
+    const cfg = currencies()[code] || DEFAULT_CURRENCIES.XOF;
+    const value = convertAmount(amountXof, code);
+    const decimals = Number(cfg.decimals) || 0;
+    const formatted = new Intl.NumberFormat(cfg.locale || "fr-FR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+    if (code === "USD") return `${cfg.symbol}${formatted}`;
+    if (code === "EUR") return `${formatted} ${cfg.symbol}`;
+    return `${formatted} ${cfg.symbol || "FCFA"}`;
+  }
+
+  function formatPrice(n) {
+    return formatPriceIn(n, displayCurrency);
+  }
+
+  /** Bloc prix : devise active + équivalents FCFA / EUR / USD */
+  function formatPriceHtml(n) {
+    const primary = formatPrice(n);
+    const alts = ["XOF", "EUR", "USD"]
+      .filter((code) => code !== displayCurrency)
+      .map((code) => formatPriceIn(n, code));
+    return `<span class="price-stack"><span class="price-stack__main">${primary}</span><span class="price-stack__alt">${alts.join(" · ")}</span></span>`;
+  }
+
+  initCurrency();
 
   const STATUS_FLOW = [
     "pending_payment",
@@ -49,10 +125,6 @@ const PEV = (() => {
     cod: { label: "Paiement à la livraison", icon: "COD" },
   };
 
-  function formatPrice(n) {
-    return new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
-  }
-
   function formatDate(iso) {
     try {
       return new Intl.DateTimeFormat("fr-FR", {
@@ -77,6 +149,7 @@ const PEV = (() => {
         SITE_SETTINGS = data.settings;
         SHIPPING_FEE = Number(data.settings.shippingFee) || SHIPPING_FEE;
         FREE_SHIPPING_FROM = Number(data.settings.freeShippingFrom) || FREE_SHIPPING_FROM;
+        initCurrency();
       }
     } catch (err) {
       console.warn("Paramètres indisponibles, valeurs par défaut.", err);
@@ -479,7 +552,12 @@ const PEV = (() => {
       return SITE_SETTINGS;
     },
     formatPrice,
+    formatPriceIn,
+    formatPriceHtml,
     formatDate,
+    getCurrency,
+    setCurrency,
+    currencies,
     loadSettings,
     loadCart,
     saveCart,
