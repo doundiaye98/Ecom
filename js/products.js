@@ -288,6 +288,7 @@
     category: "femme",
     categoryLabel: "Femme",
     price: 40000,
+    image: "img/native_vita_silhouette_4.jpg",
     desc: "Supplément ciblé pour augmenter le volume des hanches, sculpter les courbes et raffermir la peau. Formule naturelle.",
     benefits: [
       "Augmente le volume des hanches",

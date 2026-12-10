@@ -18,7 +18,7 @@ $siteName = storefront_site_name();
 <section class="account-auth" id="authGate">
   <div class="account-auth__card">
     <div class="account-auth__logo">
-      <img src="logo/native-vita.jpeg?v=20261012" alt="<?= storefront_escape($siteName) ?>" />
+      <img src="logo/native-vita.png?v=20261109" alt="<?= storefront_escape($siteName) ?>" />
     </div>
     <h1 class="account-auth__title">Mon compte</h1>
     <p class="account-auth__lead">Connectez-vous pour suivre vos commandes.</p>

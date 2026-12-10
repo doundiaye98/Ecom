@@ -291,16 +291,14 @@ section,
 }
 
 .brand__logo {
-  height: 58px;
+  height: 64px;
   width: auto;
-  max-width: min(220px, 46vw);
+  max-width: min(240px, 48vw);
   object-fit: contain;
-  border-radius: 10px;
-  background: var(--metal-brush);
-  box-shadow:
-    0 4px 14px rgba(0, 68, 27, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(176, 176, 176, 0.45);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
 }
 
 .nav {
@@ -710,14 +708,14 @@ body.has-page-bg .footer {
 }
 
 .hero__logo {
-  width: min(380px, 78vw);
+  width: min(420px, 82vw);
   max-width: 100%;
   margin: 0 auto 1.5rem;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.16);
-  padding: 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.4);
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.35);
   animation: none;
 }
 
@@ -2250,22 +2248,17 @@ body {
 }
 
 .brand__logo {
-  height: 64px;
-  max-width: min(240px, 48vw);
+  height: 72px;
+  max-width: min(260px, 52vw);
   border-radius: 12px;
-  box-shadow:
-    0 8px 28px rgba(0, 68, 27, 0.16),
-    0 0 0 1px rgba(212, 175, 55, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  transition: transform 0.35s var(--ease), box-shadow 0.35s;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  transition: transform 0.35s var(--ease);
 }
 
 .brand:hover .brand__logo {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow:
-    0 12px 32px rgba(0, 68, 27, 0.2),
-    0 0 0 1px rgba(212, 175, 55, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform: translateY(-1px) scale(1.03);
 }
 
 .btn--gold {
@@ -2302,12 +2295,13 @@ body {
 }
 
 .hero__logo {
-  width: min(380px, 78vw);
+  width: min(420px, 82vw);
   margin-bottom: 1.5rem;
   border-radius: 18px;
-  padding: 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.4);
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.35);
   animation: none;
 }
 

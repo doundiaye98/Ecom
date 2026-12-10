@@ -45,7 +45,7 @@ function customer_head(string $title, string $active = 'orders'): void
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20260912e" />
+  <link rel="stylesheet" href="css/style.css?v=20261109" />
   <link rel="stylesheet" href="css/account.css?v=20260912e" />
   <link rel="stylesheet" href="css/chatbot.css?v=20260912e" />
   <link rel="stylesheet" href="css/consent.css?v=20260912e" />
@@ -54,7 +54,7 @@ function customer_head(string $title, string $active = 'orders'): void
   <header class="account-topbar">
     <div class="container account-topbar__inner">
       <a href="index.php" class="account-topbar__brand">
-        <img src="logo/native-vita.jpeg?v=20261012" alt="<?= storefront_escape($site) ?>" />
+        <img src="logo/native-vita.png?v=20261109" alt="<?= storefront_escape($site) ?>" />
       </a>
       <div class="account-topbar__links">
         <a href="index.php#produits">Boutique</a>

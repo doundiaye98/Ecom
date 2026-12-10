@@ -13,7 +13,7 @@ storefront_boot();
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20260921g" />
+  <link rel="stylesheet" href="css/style.css?v=20261109" />
   <link rel="stylesheet" href="css/chatbot.css?v=20260921g" />
   <link rel="stylesheet" href="css/consent.css?v=20260921g" />
 </head>
@@ -29,7 +29,7 @@ storefront_boot();
       </button>
 
       <a href="#accueil" class="brand">
-        <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita by Faebene Diop" class="brand__logo" />
+        <img src="logo/native-vita.png?v=20261109" alt="Silhouette Vita by Faebene Diop" class="brand__logo" />
       </a>
 
       <div class="header__actions">
@@ -79,7 +79,7 @@ storefront_boot();
     <section class="hero" id="accueil">
       <div class="container hero__content">
         <div class="hero__brand reveal">
-          <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita by Faebene Diop" class="hero__logo" />
+          <img src="logo/native-vita.png?v=20261109" alt="Silhouette Vita by Faebene Diop" class="hero__logo" />
         </div>
         <h1 class="hero__title reveal reveal-delay-1">Votre <span class="text-gold">vitalité</span>, <span class="text-green">naturellement</span></h1>
         <p class="hero__byline reveal reveal-delay-1">
@@ -310,7 +310,7 @@ storefront_boot();
   <footer class="footer">
     <div class="container footer__grid">
       <div class="footer__brand">
-        <img src="logo/native-vita.jpeg?v=20261012" alt="Silhouette Vita" />
+        <img src="logo/native-vita.png?v=20261109" alt="Silhouette Vita" />
         <p>Compléments premium pour une beauté et une vitalité authentiques.</p>
       </div>
       <div>

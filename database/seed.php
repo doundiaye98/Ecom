@@ -45,6 +45,11 @@ function seed_products(PDO $pdo, array $products): int
 
     foreach ($products as $product) {
         $benefits = $product['benefits'] ?? [];
+        $image = trim((string) ($product['image'] ?? ''));
+        if ($image === '') {
+            $image = 'img/native_vita_silhouette_4.jpg';
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO products (id, name, category, category_label, price, badge, image, short_desc, description, benefits, stock, is_active, sort_order)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 100, 1, ?)
@@ -68,7 +73,7 @@ function seed_products(PDO $pdo, array $products): int
             $product['categoryLabel'] ?? ucfirst($product['category']),
             (int) ($product['price'] ?? 0),
             $product['badge'] ?? null,
-            $product['image'],
+            $image,
             $product['short'] ?? '',
             $product['desc'] ?? '',
             json_encode(array_values($benefits), JSON_UNESCAPED_UNICODE),
@@ -134,7 +139,7 @@ function migrate_orders_json(PDO $pdo, string $jsonPath): int
             !empty($order['deliveryConfirmedAt']) ? date('Y-m-d H:i:s', strtotime($order['deliveryConfirmedAt'])) : null,
             date('Y-m-d H:i:s', strtotime($order['createdAt'] ?? 'now')),
             date('Y-m-d H:i:s', strtotime($order['updatedAt'] ?? 'now')),
-        ]);
+        );
 
         foreach ($order['items'] ?? [] as $item) {
             $pdo->prepare(
@@ -149,7 +154,7 @@ function migrate_orders_json(PDO $pdo, string $jsonPath): int
             ]);
         }
 
-        foreach ($order['timeline'] ?? [] as $entry) {
+        foreach (($order['timeline'] ?? []) as $entry) {
             $pdo->prepare(
                 'INSERT INTO order_timeline (order_id, status, label, note, created_at) VALUES (?, ?, ?, ?, ?)'
             )->execute([
