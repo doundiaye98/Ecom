@@ -6,7 +6,7 @@ function js_object_keys_to_json(string $jsArray): string
 {
     // Retire les virgules finales (syntaxe JS)
     $json = preg_replace('/,\s*(\]|\})/', '$1', $jsArray) ?? $jsArray;
-    // Quote les clés d'objet JS : { id: "x" } → { "id": "x" }
+    // Quote les clÃƒÂ©s d'objet JS : { id: "x" } Ã¢â€ â€™ { "id": "x" }
     $json = preg_replace(
         '/([{\[,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*):/',
         '$1"$2"$3:',
@@ -139,9 +139,9 @@ function migrate_orders_json(PDO $pdo, string $jsonPath): int
             !empty($order['deliveryConfirmedAt']) ? date('Y-m-d H:i:s', strtotime($order['deliveryConfirmedAt'])) : null,
             date('Y-m-d H:i:s', strtotime($order['createdAt'] ?? 'now')),
             date('Y-m-d H:i:s', strtotime($order['updatedAt'] ?? 'now')),
-        );
+        ]);
 
-        foreach ($order['items'] ?? [] as $item) {
+        foreach (($order['items'] ?? []) as $item) {
             $pdo->prepare(
                 'INSERT INTO order_items (order_id, product_id, product_name, price, qty, image) VALUES (?, ?, ?, ?, ?, ?)'
             )->execute([
