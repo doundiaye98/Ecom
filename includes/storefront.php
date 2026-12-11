@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/Env.php';
 require_once __DIR__ . '/ErrorHandler.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/SettingsRepository.php';
 
 function storefront_boot(): void
 {
@@ -16,6 +18,12 @@ function storefront_boot(): void
     Env::load();
     ErrorHandler::register(false);
     date_default_timezone_set(Env::get('APP_TIMEZONE', 'Africa/Dakar') ?? 'Africa/Dakar');
+
+    try {
+        Database::connect(db_config());
+    } catch (Throwable $e) {
+        ErrorHandler::log('DB', $e->getMessage());
+    }
 }
 
 function storefront_escape(?string $value): string
