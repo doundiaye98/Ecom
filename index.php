@@ -4,11 +4,6 @@ require __DIR__ . '/includes/storefront.php';
 require_once __DIR__ . '/includes/SettingsRepository.php';
 storefront_boot();
 $contactEmail = 'Silhouettevitabyfaebenediop@gmail.com';
-try {
-  $contactEmail = SettingsRepository::allPublic()['contactEmail'] ?? $contactEmail;
-} catch (Throwable $e) {
-  ErrorHandler::log('DB', $e->getMessage());
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
