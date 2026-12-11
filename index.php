@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/includes/SettingsRepository.php';
 storefront_boot();
+$contactEmail = SettingsRepository::allPublic()['contactEmail'] ?? 'Silhouettevitabyfaebenediop@gmail.com';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -156,6 +158,7 @@ storefront_boot();
           <button class="filter-btn" data-filter="beaute">Beauté</button>
           <button class="filter-btn" data-filter="homme">Homme</button>
           <button class="filter-btn" data-filter="energie">Énergie</button>
+          <button class="filter-btn" data-filter="sante">Santé</button>
           <button class="filter-btn" data-filter="enfants">Enfants</button>
         </div>
 
@@ -279,7 +282,7 @@ storefront_boot();
             </li>
             <li>
               <strong>Email</strong>
-              <a href="mailto:contact@nativevita.com">contact@nativevita.com</a>
+              <a href="mailto:<?= htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8') ?></a>
             </li>
             <li>
               <strong>WhatsApp</strong>

@@ -137,7 +137,7 @@ final class ChatbotService
                         'quickReplies' => ['products', 'payment_wave', 'whatsapp'],
                     ],
                     'contact' => [
-                        'text' => "Contact Native Vita :\n• WhatsApp : +1 (929) 725-8257\n• Email : contact@nativevita.com\n• Formulaire sur le site",
+                        'text' => "Contact Native Vita :\n• WhatsApp : +1 (929) 725-8257\n• Email : Silhouettevitabyfaebenediop@gmail.com\n• Formulaire sur le site",
                         'quickReplies' => ['whatsapp', 'products', 'track'],
                     ],
                     'whatsapp' => [
@@ -193,7 +193,7 @@ final class ChatbotService
                         'quickReplies' => ['products', 'payment_wave', 'whatsapp'],
                     ],
                     'contact' => [
-                        'text' => "Contact Native Vita:\n• WhatsApp: +1 (929) 725-8257\n• Email: contact@nativevita.com\n• Contact form on the website",
+                        'text' => "Contact Native Vita:\n• WhatsApp: +1 (929) 725-8257\n• Email: Silhouettevitabyfaebenediop@gmail.com\n• Contact form on the website",
                         'quickReplies' => ['whatsapp', 'products', 'track'],
                     ],
                     'whatsapp' => [
@@ -249,7 +249,7 @@ final class ChatbotService
                         'quickReplies' => ['products', 'payment_wave', 'whatsapp'],
                     ],
                     'contact' => [
-                        'text' => "Contacto Native Vita:\n• WhatsApp: +1 (929) 725-8257\n• Email: contact@nativevita.com\n• Formulario en el sitio",
+                        'text' => "Contacto Native Vita:\n• WhatsApp: +1 (929) 725-8257\n• Email: Silhouettevitabyfaebenediop@gmail.com\n• Formulario en el sitio",
                         'quickReplies' => ['whatsapp', 'products', 'track'],
                     ],
                     'whatsapp' => [

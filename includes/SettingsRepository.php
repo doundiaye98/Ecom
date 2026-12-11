@@ -33,7 +33,7 @@ final class SettingsRepository
             'freeShippingFrom' => self::getInt('free_shipping_from', (int) $app['free_shipping_from']),
             'siteName' => self::get('site_name', $app['name']),
             'whatsapp' => self::get('whatsapp', '19297258257'),
-            'contactEmail' => self::get('contact_email', 'contact@nativevita.com'),
+            'contactEmail' => self::get('contact_email', 'Silhouettevitabyfaebenediop@gmail.com'),
             'currency' => $app['currency'] ?? 'XOF',
             'currencies' => $app['currencies'] ?? [
                 'XOF' => ['label' => 'FCFA', 'symbol' => 'FCFA', 'rate' => 1, 'decimals' => 0, 'locale' => 'fr-FR'],
