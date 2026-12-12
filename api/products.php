@@ -3,6 +3,22 @@
 declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
+require_once dirname(__DIR__) . '/database/seed.php';
+
+/**
+ * Le fichier JS est la source versionnée avec Git.
+ * Cette synchronisation ajoute/met à jour le catalogue MySQL après chaque déploiement,
+ * sans écraser le stock ni désactiver les produits existants.
+ */
+function sync_catalog_from_git(): void
+{
+    try {
+        $products = load_products_from_js(dirname(__DIR__) . '/js/products.js');
+        seed_products(Database::pdo(), $products);
+    } catch (Throwable $e) {
+        ErrorHandler::log('CATALOG_SYNC', $e->getMessage(), $e->getFile(), $e->getLine());
+    }
+}
 
 $input = api_input();
 $action = api_action($input);
@@ -10,6 +26,7 @@ $action = api_action($input);
 try {
     switch ($action) {
         case 'list':
+            sync_catalog_from_git();
             $category = trim((string) ($input['category'] ?? ''));
             $search = trim((string) ($input['search'] ?? ''));
             $products = ProductRepository::listActive(

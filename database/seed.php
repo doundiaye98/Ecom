@@ -172,7 +172,9 @@ function migrate_orders_json(PDO $pdo, string $jsonPath): int
     return $imported;
 }
 
-function generate_tracking(): string
-{
-    return 'TRK' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 10));
+if (!function_exists('generate_tracking')) {
+    function generate_tracking(): string
+    {
+        return 'TRK' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 10));
+    }
 }
