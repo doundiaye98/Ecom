@@ -988,6 +988,30 @@
     desc: "ICY HOT Original Dry Spray procure une sensation de fraîcheur puis de chaleur sur les douleurs musculaires et articulaires. Le spray pratique permet une application rapide sans frottement.",
     benefits: ["Soulagement rapide", "Application sans frottement", "Douleurs musculaires", "Douleurs articulaires"],
   },
+  {
+    id: "force-factor-score-hardcore",
+    name: "FORCE FACTOR Score! Hardcore",
+    category: "homme",
+    categoryLabel: "Homme",
+    price: 24900,
+    badge: "Nouveau",
+    image: "img/WhatsApp Image 2026-12-12 at 01.40.24.jpeg",
+    short: "Performance, libido et endurance pour une vitalité masculine renforcée.",
+    desc: "FORCE FACTOR Score! Hardcore est une formule de performance masculine conçue pour soutenir la libido, l'endurance, l'énergie et la confiance au quotidien.",
+    benefits: ["Stimule la libido", "Soutient la performance", "Améliore l'endurance", "Renforce la confiance"],
+  },
+  {
+    id: "male-nitro",
+    name: "Male Nitro Comprehensive Male Libido Formula",
+    category: "homme",
+    categoryLabel: "Homme",
+    price: 24900,
+    badge: "Nouveau",
+    image: "img/WhatsApp Image 2026-12-12 at 01.40.33.jpeg",
+    short: "Formule complète pour la vitalité, la puissance et la confiance masculine.",
+    desc: "Male Nitro est une formule complète pour hommes qui associe soutien de la libido, performance, énergie durable et vitalité. Utilisé dans le cadre d'une routine de bien-être masculine.",
+    benefits: ["Augmente la libido", "Améliore la performance", "Renforce la vitalité", "Soutient la confiance"],
+  },
 ];
 
 let PRODUCTS = FALLBACK_PRODUCTS;
